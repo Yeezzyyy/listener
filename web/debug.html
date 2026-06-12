@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAWKS #9459 Listener - Debug</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            height: 400px;
+            margin-bottom: 20px;
+            border: 2px solid #333;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+        
+        .log-entry.error {
+            border-left-color: #e74c3c;
+            color: #ff6b6b;
+        }
+        
+        .log-entry.success {
+            border-left-color: #27ae60;
+            color: #2ecc71;
+        }
+        
+        .log-entry.warning {
+            border-left-color: #f39c12;
+            color: #f1c40f;
+        }
+        
+        .log-entry.info {
+            border-left-color: #3498db;
+            color: #5dade2;
+        }
+        
+        .info-box {
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #34495e;
+            margin: 5px 0;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .status.ok {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .status.error {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status.warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #95a5a6;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .back-link:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Debug BLE - HAWKS #9459 Listener</h1>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="checkBLESupport()">Verificar Suporte BLE</button>
+            <button class="btn-primary" onclick="scanDevices()">Procurar Dispositivos</button>
+            <button class="btn-primary" onclick="getAvailableDevices()">Listar Devices Pareados</button>
+            <button class="btn-danger" onclick="clearLogs()">Limpar Log</button>
+        </div>
+        
+        <div class="info-box">
+            <h3>Status do Sistema</h3>
+            <p>Navegador suporta BLE: <span class="status" id="ble-support">Verificando...</span></p>
+            <p>HTTPS/localhost: <span class="status" id="https-status">Verificando...</span></p>
+            <p>Permissões de Bluetooth: <span class="status" id="permissions">Verificando...</span></p>
+        </div>
+        
+        <div class="log-container" id="logContainer">
+            <div class="log-entry info">[INFO] Debug console inicializado. Clique em um botão para começar.</div>
+        </div>
+        
+        <a href="index.html" class="back-link">← Voltar para o Site Principal</a>
+    </div>
+
+    <script>
+        const logContainer = document.getElementById('logContainer');
+        const SERVICE_UUID = "12345678-1234-1234-1234-123456789012";
+        const CHARACTERISTIC_UUID = "87654321-4321-4321-4321-210987654321";
+        
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timestamp = new Date().toLocaleTimeString('pt-BR');
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function clearLogs() {
+            logContainer.innerHTML = '';
+            addLog('Log limpo', 'info');
+        }
+        
+        function updateStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.className = `status ${status}`;
+            element.textContent = message;
+        }
+        
+        async function checkBLESupport() {
+            addLog('Verificando suporte a BLE...', 'info');
+            
+            if (!navigator.bluetooth) {
+                addLog('❌ Navegador NÃO suporta Web Bluetooth API', 'error');
+                updateStatus('ble-support', 'error', 'Não suportado');
+                addLog('Navegadores suportados: Chrome/Edge 56+, Opera, Samsung Internet', 'warning');
+                return false;
+            }
+            
+            addLog('✅ Navegador suporta Web Bluetooth API', 'success');
+            updateStatus('ble-support', 'ok', 'Suportado');
+            
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                addLog('⚠️ Aviso: BLE requer HTTPS ou localhost', 'warning');
+                updateStatus('https-status', 'warning', 'Aviso');
+            } else {
+                addLog('✅ Protocolo seguro (HTTPS/localhost) detectado', 'success');
+                updateStatus('https-status', 'ok', 'OK');
+            }
+            
+            return true;
+        }
+        
+        async function scanDevices() {
+            addLog('Iniciando scan de dispositivos BLE...', 'info');
+            
+            if (!navigator.bluetooth) {
+                addLog('❌ BLE não suportado neste navegador', 'error');
+                return;
+            }
+            
+            try {
+                addLog('Buscando por "Listener - V3.1"...', 'info');
+                
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ name: "Listener - V3.1" }],
+                    optionalServices: [SERVICE_UUID]
+                });
+                
+                addLog(`✅ Dispositivo encontrado: ${device.name}`, 'success');
+                addLog(`ID: ${device.id}`, 'info');
+                addLog(`Conectado: ${device.gatt.connected}`, 'info');
+                
+                await inspectDevice(device);
+                
+            } catch (error) {
+                addLog(`❌ Erro ao procurar dispositivos: ${error.message}`, 'error');
+                addLog('Possíveis causas:', 'warning');
+                addLog('- Nenhum "Listener - V3.1" foi encontrado', 'warning');
+                addLog('- O ESP32 não está ligado ou fora de alcance', 'warning');
+                addLog('- Bluetooth do PC está desligado', 'warning');
+                addLog('- ESP32 ainda está inicializando', 'warning');
+            }
+        }
+        
+        async function inspectDevice(device) {
+            addLog('--- INSPEÇÃO DO DISPOSITIVO ---', 'info');
+            addLog(`Nome: ${device.name}`, 'info');
+            addLog(`ID: ${device.id}`, 'info');
+            addLog(`GATT conectado: ${device.gatt.connected}`, 'info');
+            
+            if (device.paired !== undefined) {
+                addLog(`Pareado no Windows: ${device.paired}`, 'info');
+            }
+            
+            try {
+                addLog('Conectando ao GATT Server...', 'info');
+                const server = await device.gatt.connect();
+                addLog('✅ Conectado ao GATT Server', 'success');
+                
+                addLog(`Procurando serviço: ${SERVICE_UUID}...`, 'info');
+                const service = await server.getPrimaryService(SERVICE_UUID);
+                addLog('✅ Serviço encontrado!', 'success');
+                
+                addLog(`Procurando característica: ${CHARACTERISTIC_UUID}...`, 'info');
+                const characteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
+                addLog('✅ Característica encontrada!', 'success');
+                
+                const value = await characteristic.readValue();
+                const decoder = new TextDecoder('utf-8');
+                const text = decoder.decode(value);
+                addLog(`Valor da característica: "${text}"`, 'info');
+                
+                addLog('--- TUDO OK! ---', 'success');
+                addLog('Você pode usar o site principal para controlar o dispositivo', 'success');
+                
+                device.gatt.disconnect();
+                
+            } catch (error) {
+                addLog(`❌ Erro na inspeção: ${error.message}`, 'error');
+                addLog('Detalhes: Não foi possível conectar ao serviço/característica esperado', 'warning');
+            }
+        }
+        
+        async function getAvailableDevices() {
+            addLog('Procurando dispositivos pareados...', 'info');
+            
+            try {
+                const devices = await navigator.bluetooth.getDevices();
+                
+                if (devices.length === 0) {
+                    addLog('Nenhum dispositivo pareado encontrado', 'warning');
+                    return;
+                }
+                
+                addLog(`✅ ${devices.length} dispositivo(s) pareado(s) encontrado(s):`, 'success');
+                devices.forEach(device => {
+                    addLog(`- ${device.name} (${device.id})`, 'info');
+                });
+                
+            } catch (error) {
+                addLog(`⚠️ Não é possível listar dispositivos pareados: ${error.message}`, 'warning');
+            }
+        }
+        
+        // Verificações iniciais
+        window.addEventListener('load', async () => {
+            addLog('Página carregada', 'info');
+            await checkBLESupport();
+        });
+    </script>
+</body>
+</html>

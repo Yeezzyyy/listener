@@ -1,0 +1,63 @@
+HAWKS #9459 LISTENER - RESUMO DE MUDANÇAS
+=============================================
+
+✅ CÓDIGO ESP32 (main.cpp):
+   • Convertido de BluetoothSerial para BLE (Bluetooth Low Energy)
+   • Nome do dispositivo: "Listener - V3.1"
+   • Adicionados 2 novos comandos (7 e 8) → Total 8 comandos
+   • Implementado servidor BLE com características de leitura/escrita
+
+✅ INTERFACE WEB:
+   
+   Design:
+   • Cores: Preto (#000000), Vermelho (#FF0000), Cinza claro (#C8C8C8)
+   • Estilo tech-gaming com efeito blur/semi-opaco
+   • Botões com bordas neon vermelho
+   • Bordas arredondadas suave
+   
+   3 Seções Principais:
+   1. HAWKS #9459 Listener (Título)
+      - "HAWKS" em branco
+      - "#9459" em vermelho
+      - "Listener" em branco
+      - Botão "Conectar" cinza semi-opaco com blur
+   
+   2. Tech Area (Comandos)
+      - 8 botões de comando (Comando 1 a 8)
+      - Cada um chama um movimento específico
+   
+   3. Créditos
+      - "Projeto criado pela equipe HAWKS!"
+   
+   Funcionalidades:
+   • Conexão BLE via Web Bluetooth API
+   • Envio de comandos com feedback visual
+   • Status de conexão em tempo real
+
+✅ ARQUIVOS CRIADOS:
+   • web/index.html      → Interface web
+   • web/style.css       → Estilos CSS
+   • web/script.js       → Lógica BLE e JavaScript
+   • iniciar_site.bat    → Script para abrir o site
+   • BLE_CONFIG_GUIDE.md → Guia detalhado
+
+📋 PRÓXIMAS AÇÕES:
+   1. Compilar e fazer upload do código ESP32
+   2. Executar "iniciar_site.bat" para abrir a interface
+   3. Clicar em "Conectar" e selecionar "Listener - V3.1"
+   4. Testar os 8 comandos
+
+💡 REQUISITOS:
+   • Navegador moderno: Chrome 56+, Edge 79+, Opera 43+
+   • ESP32 com código BLE atualizado
+   • Conexão USB ou WiFi para serial monitoring
+
+🎮 MODO DE USO:
+   • Modo Gravação (Comando 7): Salva sequência de movimentos
+   • Modo Execução (Comando 8): Executa sequência salva
+   • Comandos 1-6: Movimentos pré-programados
+   • Novos Comandos 7-8: Comportamentos adicionados
+
+═══════════════════════════════════════════════
+Desenvolvido pela equipe HAWKS!
+═══════════════════════════════════════════════

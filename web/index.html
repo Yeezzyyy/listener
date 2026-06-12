@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAWKS #9459 Listener</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="section title-section">
+            <h1 class="title">
+                <span class="hawks-text">HAWKS</span>
+                <span class="number-text"> #9459</span>
+                <span class="listener-text"> Listener</span>
+            </h1>
+        </div>
+
+        
+        <div class="section connection-section">
+            <button id="connectBtn" class="connect-btn">Conectar</button>
+            <button id="micBtn" class="connect-btn" title="Modo Voz" onclick="console.log('inline-mic-click'); (function(){const m=document.getElementById('voiceModal'); if(!m) return; m.setAttribute('aria-hidden','false'); m.style.display='flex'; })()">🎤 Voz</button>
+            <span id="connectionStatus" class="status-text">Desconectado</span>
+        </div>
+
+        
+        <div class="section modes-section">
+            <h2 class="section-title">Modos</h2>
+            <div class="modes-grid">
+                <button id="modeGravacaoBtn" class="mode-btn mode-gravacao active" data-mode="F" disabled>
+                    <span class="mode-icon">⬤</span>
+                    Modo Gravação
+                </button>
+                <button id="modeExecucaoBtn" class="mode-btn mode-execucao" data-mode="E" disabled>
+                    <span class="mode-icon">▶</span>
+                    Modo Execução
+                </button>
+            </div>
+        </div>
+
+        <div class="section tech-section">
+            <h2 class="section-title">Comandos de Motor</h2>
+            <div class="commands-grid">
+                <button class="command-btn" data-command="1">Cmd 1 - Avance um quadrado</button>
+                <button class="command-btn" data-command="2">Cmd 2 - Avance dois quadrados</button>
+                <button class="command-btn" data-command="3">Cmd 3 - Avance três quadrados</button>
+                <button class="command-btn" data-command="4">Cmd 4 - Rotação Direita 90°</button>
+                <button class="command-btn" data-command="5">Cmd 5 - Rotação Direita 45°</button>
+                <button class="command-btn" data-command="6">Cmd 6 - Rotação Esquerda 90°</button>
+                <button class="command-btn" data-command="7">Cmd 7 - Rotação Esquerda 45°</button>
+            </div>
+        </div>
+
+        <div class="section footer-section">
+            <div class="footer-branding">
+                <img src="hawks-logo.jpg" alt="Hawks logo" class="footer-logo" onerror="this.style.display='none'">
+                <h3 class="footer-text">Projeto criado pela equipe HAWKS!</h3>
+            </div>
+            <p class="credits-text">Made by Almeida</p>
+        </div>
+    </div>
+
+    <div id="voiceModal" class="voice-modal" aria-hidden="true">
+        <div class="voice-modal-content">
+            <h3>Modo Voz</h3>
+            <p id="voiceStatus">Parado</p>
+            <div class="voice-controls">
+                <button id="startListen">Iniciar</button>
+                <button id="stopListen" disabled>Parar</button>
+                <select id="voiceAction">
+                    <option value="immediate">Executar Imediato</option>
+                    <option value="save">Salvar mapeamento</option>
+                </select>
+            </div>
+            <div class="recognized">
+                <label>Reconhecido:</label>
+                <div id="recognizedText" class="recognized-text">—</div>
+            </div>
+            <div class="mappings">
+                <h4>Mapeamentos</h4>
+                <div id="mappingsList"></div>
+                <div class="save-hint">Clique em um número para salvar o texto reconhecido naquele comando (1-7).</div>
+                <div class="mappings-actions">
+                    <button id="pushMappingsBtn">Gravar na EEPROM</button>
+                    <button id="resetDefaultsBtn">Restaurar Padrões</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeVoiceModal">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
